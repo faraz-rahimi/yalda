@@ -1,69 +1,105 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
+import { Sparkles, RotateCw, Heart } from "lucide-react";
+
+import HeroImage from "./_Assets/Hero.png";
+import { getRandomFaal } from "./_lib/FalPicker";
+
+type Faal = ReturnType<typeof getRandomFaal>;
 
 export default function Home() {
+  const [faal, setFaal] = useState<Faal | null>(null);
+
+  function handleGetFaal() {
+    setFaal(getRandomFaal());
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main
+      dir="rtl"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-stone-950"
+    >
+      {/* Background Image */}
+      <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src={HeroImage}
+          alt="شب یلدا"
+          fill
+          sizes="100vw"
+          className="object-cover object-center"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+      </div>
+
+      {/* Background Overlay */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-black/40" />
+
+      {/* Page Content */}
+      <div className="relative z-20 flex min-h-svh flex-col">
+        {/* Header */}
+        <header className="flex justify-center px-4 pt-10 sm:pt-14">
+          <h1 className="text-center text-4xl font-black text-amber-200 drop-shadow-lg sm:text-5xl md:text-6xl">
+            یلدا مبارک باد
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+        </header>
+
+        {/* Main Section */}
+        <section className="flex flex-1 items-center justify-center px-5 py-12 md:justify-end md:px-16 lg:px-24">
+          <div className="flex w-full max-w-xl flex-col items-center gap-7 md:items-end">
+            {/* Button */}
+            <button
+              onClick={handleGetFaal}
+              className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl border border-amber-300 bg-amber-800 px-8 py-4 text-xl font-bold text-white shadow-xl transition duration-300 hover:-translate-y-1 hover:bg-amber-700 hover:shadow-amber-500/20 active:scale-95 sm:w-auto"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              {faal ? <RotateCw size={23} /> : <Sparkles size={23} />}
+
+              {faal ? "فال بعدی" : "فالتو بگیر"}
+            </button>
+
+            {/* Faal Card */}
+            {faal && (
+              <article
+                className="w-full justify-center rounded-3xl border-2 border-amber-300/70 bg-stone-950/90 p-5 shadow-2xl backdrop-blur-xl sm:p-8"
+                aria-live="polite"
+              >
+                <div className="mb-6 flex items-center justify-center gap-3 border-b border-amber-300/30 pb-5">
+                  <Sparkles className="text-amber-300" size={22} />
+
+                  <h2 className="text-xl font-bold text-amber-200 sm:text-2xl">
+                    فال حافظ شما
+                  </h2>
+
+                  <Sparkles className="text-amber-300" size={22} />
+                </div>
+
+                {/* Poem */}
+                <div className="max-h-96 overflow-y-auto">
+                  <p className="whitespace-pre-line text-center text-base leading-9 text-stone-100 sm:text-lg sm:leading-10">
+                    {faal.poem}
+                  </p>
+                </div>
+
+                {/* Divider */}
+                <div className="my-7 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-amber-300/40" />
+                  <Heart size={20} className="fill-amber-400 text-amber-400" />
+                  <div className="h-px flex-1 bg-amber-300/40" />
+                </div>
+
+                {/* Interpretation */}
+                <h3 className="mb-3 text-lg font-bold text-amber-200">
+                  تعبیر فال
+                </h3>
+
+                <p className="text-justify text-sm leading-8 text-stone-200 sm:text-base sm:leading-9">
+                  {faal.interpretation}
+                </p>
+              </article>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
