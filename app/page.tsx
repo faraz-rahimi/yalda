@@ -10,11 +10,30 @@ import {
   ArrowDown,
   BookOpen,
   WandSparkles,
+  Gift,
+  Download,
+  Users,
+  Send,
+  UserRound,
+  MessageCircle,
+  Smile,
+  Check,
 } from "lucide-react";
 import gsap from "gsap";
 import { getRandomFaal } from "./_lib/FalPicker";
 
 type Faal = ReturnType<typeof getRandomFaal>;
+
+type Category = "romantic" | "friendly" | "family" | "formal" | "fun";
+
+type CardFields = {
+  recipient: string;
+  opening: string;
+  sentence: string;
+  wish: string;
+  memory: string;
+  sender: string;
+};
 
 const STORAGE_KEY = "yalda-saved-faal";
 
@@ -39,6 +58,98 @@ const decorations = [
     delay: 0.8,
   },
 ];
+
+const categories: {
+  id: Category;
+  title: string;
+  description: string;
+  icon: typeof Heart;
+  color: string;
+  greeting: string;
+  defaultOpening: string;
+  defaultSentence: string;
+  defaultWish: string;
+  defaultMemory: string;
+  closing: string;
+}[] = [
+  {
+    id: "romantic",
+    title: "عاشقانه",
+    description: "برای کسی که دوستش داری",
+    icon: Heart,
+    color: "#FB7185",
+    greeting: "یلدای عاشقانه",
+    defaultOpening: "امشب که بلندترین شب ساله، دلم می‌خواد بهت بگم...",
+    defaultSentence: "بودنت قشنگ‌ترین اتفاق زندگی منه.",
+    defaultWish:
+      "امیدوارم همیشه لبخند روی لبات باشه و کنار هم کلی خاطره بسازیم.",
+    defaultMemory: "هیچ‌وقت لحظه‌های قشنگی که کنار تو داشتم رو فراموش نمی‌کنم.",
+    closing: "با تمام عشق، یلدات مبارک ❤️",
+  },
+  {
+    id: "friendly",
+    title: "دوستانه",
+    description: "برای رفیق‌های صمیمی",
+    icon: Users,
+    color: "#60A5FA",
+    greeting: "یلدای رفاقتی",
+    defaultOpening: "رفیق جان، توی این شب طولانی...",
+    defaultSentence: "خواستم بگم داشتن رفیقی مثل تو واقعاً نعمته!",
+    defaultWish: "امیدوارم همیشه دلت شاد و جیبت پرپول باشه!",
+    defaultMemory: "خاطره‌های خنده‌دارمون همیشه یکی از بهترین بخش‌های زندگیمن.",
+    closing: "رفیقتم، همیشه! یلدات مبارک 🍉",
+  },
+  {
+    id: "family",
+    title: "خانوادگی",
+    description: "برای عزیزان خانواده",
+    icon: Heart,
+    color: "#FBBF24",
+    greeting: "یلدای خانوادگی",
+    defaultOpening: "عزیز دلم، در این شب زیبا...",
+    defaultSentence: "می‌خوام بدونی که چقدر بودنت برام ارزشمنده.",
+    defaultWish: "آرزو می‌کنم همیشه سلامت، خوشحال و خندون باشی.",
+    defaultMemory: "دورهمی‌ها و لحظه‌های کنار تو همیشه برای من عزیزن.",
+    closing: "از ته دل دوستت دارم. یلدات مبارک ❤️",
+  },
+  {
+    id: "formal",
+    title: "رسمی",
+    description: "برای همکار و آشنایان",
+    icon: Send,
+    color: "#A78BFA",
+    greeting: "تبریک شب یلدا",
+    defaultOpening: "فرارسیدن شب یلدا را به شما تبریک عرض می‌کنم.",
+    defaultSentence:
+      "امیدوارم این شب زیبا آغازگر روزهایی سرشار از موفقیت باشد.",
+    defaultWish: "برای شما و خانواده محترمتان سلامتی، آرامش و شادی آرزو دارم.",
+    defaultMemory: "از همراهی و محبت شما صمیمانه سپاسگزارم.",
+    closing: "با آرزوی بهترین‌ها، شب یلدایتان مبارک.",
+  },
+  {
+    id: "fun",
+    title: "بامزه",
+    description: "برای آدم‌های پایه و شوخ",
+    icon: Smile,
+    color: "#34D399",
+    greeting: "یلدات مبارک!",
+    defaultOpening: "هی تو! آره خودت، هندونه‌خور حرفه‌ای!",
+    defaultSentence: "امیدوارم امشب انقدر بخندی که فکت درد بگیره!",
+    defaultWish:
+      "آرزوم اینه که جیبت مثل انار پرپول و دلت مثل هندونه شیرین باشه!",
+    defaultMemory: "هنوزم یاد اون سوتی خفن می‌افتم، خنده‌م می‌گیره!",
+    closing: "حالا برو هندونه‌تو بخور! یلدات مبارک 😂",
+  },
+];
+
+const initialFields: CardFields = {
+  recipient: "",
+  opening: "",
+  sentence: "",
+  wish: "",
+  memory: "",
+  sender: "",
+};
 
 function Watermelon({ size }: { size: number }) {
   return (
@@ -94,34 +205,68 @@ function Pomegranate({ size }: { size: number }) {
 function DecorationIcon({ type, size }: { type: string; size: number }) {
   if (type === "watermelon") return <Watermelon size={size} />;
   if (type === "pomegranate") return <Pomegranate size={size} />;
-
-  if (type === "moon") {
+  if (type === "moon")
     return (
       <Moon size={size} fill="#FBBF24" stroke="#FDE68A" strokeWidth={1.5} />
     );
+  return <Star size={size} fill="#FBBF24" stroke="#FDE68A" strokeWidth={1.5} />;
+}
+
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+) {
+  if (!text.trim()) return y;
+
+  const words = text.trim().split(/\s+/);
+  let line = "";
+  let currentY = y;
+
+  for (const word of words) {
+    const testLine = line ? `${line} ${word}` : word;
+
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line, x, currentY);
+      line = word;
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
   }
 
-  return <Star size={size} fill="#FBBF24" stroke="#FDE68A" strokeWidth={1.5} />;
+  if (line) {
+    ctx.fillText(line, x, currentY);
+    currentY += lineHeight;
+  }
+
+  return currentY;
 }
 
 export default function Home() {
   const [faal, setFaal] = useState<Faal | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [category, setCategory] = useState<Category>("romantic");
+  const [fields, setFields] = useState<CardFields>(initialFields);
+  const [downloaded, setDownloaded] = useState(false);
 
   const hangingRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRef = useRef<HTMLDivElement>(null);
   const mouseX = useRef(0);
   const mouseY = useRef(0);
   const targetX = useRef(0);
   const targetY = useRef(0);
 
-  // Restore saved fortune
+  const selectedCategory = categories.find((item) => item.id === category)!;
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-
       if (saved) {
         const parsed = JSON.parse(saved);
-
         if (
           typeof parsed.poem === "string" &&
           typeof parsed.interpretation === "string"
@@ -132,11 +277,9 @@ export default function Home() {
     } catch (error) {
       console.error("Could not restore saved fortune:", error);
     }
-
     setLoaded(true);
   }, []);
 
-  // Hanging decorations and mouse interaction
   useEffect(() => {
     const elements = hangingRefs.current.filter(
       (element): element is HTMLDivElement => element !== null,
@@ -144,7 +287,6 @@ export default function Home() {
 
     const animations = elements.map((element, index) => {
       const item = decorations[index];
-
       return gsap.to(element, {
         rotation: item.angle,
         duration: 3 + item.delay,
@@ -172,7 +314,6 @@ export default function Home() {
 
       elements.forEach((element, index) => {
         const direction = index % 2 === 0 ? 1 : -1;
-
         gsap.set(element, {
           x: mouseX.current * 8 * direction,
           rotationY: mouseX.current * 7 * direction,
@@ -196,7 +337,6 @@ export default function Home() {
   function handleGetFaal() {
     try {
       const newFaal = getRandomFaal();
-
       setFaal(newFaal);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newFaal));
     } catch (error) {
@@ -204,12 +344,183 @@ export default function Home() {
     }
   }
 
+  function updateField(key: keyof CardFields, value: string) {
+    setFields((previous) => ({ ...previous, [key]: value }));
+    setDownloaded(false);
+  }
+
+  function changeCategory(nextCategory: Category) {
+    setCategory(nextCategory);
+    setFields(initialFields);
+    setDownloaded(false);
+  }
+
+  function downloadCard() {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    canvas.width = 1200;
+    canvas.height = 1500;
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const selected = selectedCategory;
+    const accent = selected.color;
+
+    const background = ctx.createLinearGradient(0, 0, width, height);
+    background.addColorStop(0, "#252747");
+    background.addColorStop(1, "#101329");
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(
+      width / 2,
+      300,
+      30,
+      width / 2,
+      300,
+      650,
+    );
+    glow.addColorStop(0, `${accent}30`);
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = `${accent}90`;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(45, 45, width - 90, height - 90, 45);
+    ctx.stroke();
+
+    ctx.strokeStyle = `${accent}40`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(65, 65, width - 130, height - 130, 35);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.direction = "rtl";
+
+    ctx.font = "bold 42px Tahoma, sans-serif";
+    ctx.fillStyle = accent;
+    ctx.fillText("✦  شب یلدا  ✦", width / 2, 165);
+
+    ctx.font = "bold 72px Tahoma, sans-serif";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(selected.greeting, width / 2, 285);
+
+    ctx.font = "bold 38px Tahoma, sans-serif";
+    ctx.fillStyle = "#FBCFE8";
+    ctx.fillText(
+      fields.recipient.trim()
+        ? `برای ${fields.recipient.trim()}`
+        : "یک تبریک ویژه برای تو",
+      width / 2,
+      365,
+    );
+
+    ctx.strokeStyle = `${accent}80`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(200, 420);
+    ctx.lineTo(1000, 420);
+    ctx.stroke();
+
+    let y = 510;
+    const maxWidth = 850;
+    const lineHeight = 65;
+
+    ctx.font = "34px Tahoma, sans-serif";
+    ctx.fillStyle = "#F8FAFC";
+
+    const paragraphs = [
+      fields.opening || selected.defaultOpening,
+      fields.sentence || selected.defaultSentence,
+      fields.wish || selected.defaultWish,
+      fields.memory || selected.defaultMemory,
+    ];
+
+    for (const paragraph of paragraphs) {
+      y = drawWrappedText(ctx, paragraph, width / 2, y, maxWidth, lineHeight);
+      y += 42;
+    }
+
+    ctx.font = "bold 34px Tahoma, sans-serif";
+    ctx.fillStyle = accent;
+    ctx.fillText(
+      fields.sender.trim()
+        ? `با مهر، ${fields.sender.trim()}`
+        : "با مهر و آرزوی بهترین‌ها",
+      width / 2,
+      Math.min(y + 35, 1270),
+    );
+
+    ctx.font = "28px Tahoma, sans-serif";
+    ctx.fillStyle = "#CBD5E1";
+    ctx.fillText("یلدایت مبارک", width / 2, 1370);
+
+    const link = document.createElement("a");
+    link.download = "yalda-greeting-card.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setDownloaded(true);
+  }
+
+  const inputClass =
+    "w-full min-w-0 border-0 border-b border-white/20 bg-transparent px-1 pb-2 pt-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-red-400";
+
+  const formFields: {
+    key: keyof CardFields;
+    label: string;
+    placeholder: string;
+    icon: typeof UserRound;
+    optional?: boolean;
+  }[] = [
+    {
+      key: "recipient",
+      label: "اسم مخاطب",
+      placeholder: "مثلاً سارا، رفیق خوبم...",
+      icon: UserRound,
+    },
+    {
+      key: "opening",
+      label: "شروع پیام",
+      placeholder: selectedCategory.defaultOpening,
+      icon: MessageCircle,
+    },
+    {
+      key: "sentence",
+      label: "حرفی که می‌خواهی به او بزنی",
+      placeholder: selectedCategory.defaultSentence,
+      icon: Heart,
+    },
+    {
+      key: "wish",
+      label: "آرزویی که برایش داری",
+      placeholder: selectedCategory.defaultWish,
+      icon: Sparkles,
+    },
+    {
+      key: "memory",
+      label: "یک خاطره یا ویژگی خاص",
+      placeholder: selectedCategory.defaultMemory,
+      icon: Star,
+      optional: true,
+    },
+    {
+      key: "sender",
+      label: "اسم فرستنده",
+      placeholder: "از طرف...",
+      icon: Send,
+    },
+  ];
+
   return (
     <main
       dir="rtl"
       className="relative isolate min-h-screen overflow-hidden bg-[#101329] text-white"
     >
-      {/* Background */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
@@ -220,7 +531,6 @@ export default function Home() {
 
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-96 w-4/5 -translate-x-1/2 rounded-full bg-red-500/10 blur-[120px]" />
 
-      {/* Decorative stars */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <Star
           className="absolute left-[12%] top-[35%] text-yellow-300/50"
@@ -240,7 +550,6 @@ export default function Home() {
         />
       </div>
 
-      {/* Hanging decorations */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-52 overflow-hidden sm:h-64">
         {decorations.map((item, index) => (
           <div
@@ -249,20 +558,14 @@ export default function Home() {
               hangingRefs.current[index] = element;
             }}
             className="absolute top-0 flex flex-col items-center will-change-transform"
-            style={{
-              left: item.left,
-              transformOrigin: "top center",
-            }}
+            style={{ left: item.left, transformOrigin: "top center" }}
           >
             <div className="h-2 w-2 rounded-full bg-red-300 shadow-[0_0_12px_#f87171]" />
-
             <div
               className="w-px bg-gradient-to-b from-red-200/80 via-pink-300/50 to-transparent"
               style={{ height: item.height }}
             />
-
             <div className="-mt-px h-2 w-2 rounded-full bg-red-300" />
-
             <div className="-mt-1 flex items-center justify-center rounded-full border border-white/10 bg-[#242440]/80 p-2 shadow-xl backdrop-blur-md">
               <DecorationIcon type={item.type} size={item.size} />
             </div>
@@ -270,22 +573,21 @@ export default function Home() {
         ))}
       </div>
 
-      {/* Header */}
       <header className="relative z-30 mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-10">
         <a href="/" className="text-xl font-black tracking-tight">
           Yalda<span className="text-red-400">.</span>
         </a>
-
-        <a
-          href="#faal"
-          className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80 transition hover:border-red-400/50 hover:bg-red-500/10"
-        >
-          <Sparkles size={16} className="text-red-300" />
-          فال حافظ
-        </a>
+        <nav className="flex items-center gap-2">
+          <a
+            href="#card-maker"
+            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80 transition hover:border-red-400/50 hover:bg-red-500/10"
+          >
+            <Gift size={16} className="text-red-300" />
+            کارت تبریک
+          </a>
+        </nav>
       </header>
 
-      {/* Hero */}
       <section className="relative z-10 mx-auto flex min-h-110 max-w-5xl flex-col items-center justify-center px-5 pb-12 pt-16 text-center sm:min-h-125">
         <div className="mb-6 flex items-center gap-3 rounded-full border border-red-300/20 bg-red-500/10 px-5 py-2 text-sm font-medium text-red-200">
           <Moon size={17} />
@@ -326,18 +628,16 @@ export default function Home() {
       {/* Fortune */}
       <section
         id="faal"
-        className="relative z-10 mx-auto max-w-6xl scroll-mt-10 px-5 pb-24 pt-12 sm:px-8"
+        className="relative z-10 mx-auto max-w-6xl scroll-mt-10 px-5 pb-20 pt-12 sm:px-8"
       >
         <div className="mb-10 text-center">
           <div className="mb-3 flex items-center justify-center gap-2 text-red-300">
             <BookOpen size={19} />
             <span className="text-sm font-semibold">سنت زیبای شب یلدا</span>
           </div>
-
           <h2 className="text-3xl font-black sm:text-4xl">
             فال <span className="text-red-400">حافظ</span>
           </h2>
-
           <p className="mt-4 text-sm leading-7 text-slate-400">
             نیت کن، دلت را به حافظ بسپار و فالت را بگیر.
           </p>
@@ -346,22 +646,18 @@ export default function Home() {
         <div className="mx-auto max-w-4xl">
           <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#1B1D38]/80 p-6 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-9">
             <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-red-500/10 blur-3xl" />
-
             <div className="relative flex flex-col items-center text-center">
               <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-300/20 bg-red-500/10 text-red-300">
                 <BookOpen size={27} />
               </div>
-
               <h3 className="text-xl font-black text-white sm:text-2xl">
                 {faal ? "فال امشب شما" : "آماده‌ای فالت را بگیری؟"}
               </h3>
-
               <p className="mt-3 text-sm text-slate-400">
                 {faal
                   ? "فال شما ذخیره شده است و می‌توانید دوباره آن را بخوانید."
                   : "چند لحظه چشم‌هایت را ببند و نیت کن."}
               </p>
-
               <button
                 onClick={handleGetFaal}
                 className="group mt-7 flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-l from-red-500 to-rose-700 px-8 py-4 font-bold text-white shadow-lg shadow-red-500/20 transition duration-300 hover:-translate-y-1 hover:shadow-red-500/30 active:scale-95"
@@ -374,12 +670,10 @@ export default function Home() {
                 ) : (
                   <Sparkles size={20} />
                 )}
-
                 {faal ? "گرفتن فال جدید" : "فالم را بگیر"}
               </button>
             </div>
 
-            {/* Fortune result */}
             {loaded && faal && (
               <div className="relative mt-10">
                 <div className="mb-7 flex items-center justify-center gap-3">
@@ -393,13 +687,11 @@ export default function Home() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
-                  {/* Poem card */}
                   <div className="relative flex min-h-[340px] flex-col overflow-hidden rounded-3xl border border-red-300/15 bg-[#242440] p-5 sm:p-7">
                     <div className="mb-5 flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-300">
                         <BookOpen size={20} />
                       </div>
-
                       <div>
                         <h3 className="font-bold text-white">غزل حافظ</h3>
                         <p className="mt-1 text-xs text-slate-500">
@@ -407,8 +699,6 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
-
-                    {/* Fade edges + scroll */}
                     <div
                       className="relative flex-1 overflow-hidden"
                       style={{
@@ -428,7 +718,6 @@ export default function Home() {
                         {faal.poem}
                       </p>
                     </div>
-
                     <div className="mt-4 flex items-center justify-center gap-3 border-t border-white/10 pt-4 text-red-300">
                       <Heart size={16} fill="currentColor" />
                       <span className="text-xs">با عشق از دیوان حافظ</span>
@@ -436,13 +725,11 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Interpretation card */}
                   <div className="relative flex min-h-85 flex-col overflow-hidden rounded-3xl border border-blue-300/10 bg-gradient-to-br from-[#252846] to-[#1D203B] p-5 sm:p-7">
                     <div className="mb-5 flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400/10 text-blue-300">
                         <Sparkles size={20} />
                       </div>
-
                       <div>
                         <h3 className="font-bold text-white">تعبیر فال</h3>
                         <p className="mt-1 text-xs text-slate-500">
@@ -450,13 +737,11 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
-
                     <div className="flex-1 rounded-2xl border border-white/5 bg-black/10 p-5">
                       <p className="text-justify text-sm leading-9 text-slate-200 sm:text-base">
                         {faal.interpretation}
                       </p>
                     </div>
-
                     <div className="mt-5 flex items-center gap-2 text-xs text-blue-200/70">
                       <Moon size={15} />
                       <span>امیدواریم فالت پر از اتفاق‌های خوب باشد.</span>
@@ -469,13 +754,238 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Greeting card maker */}
+      <section
+        id="card-maker"
+        className="relative z-10 mx-auto max-w-7xl scroll-mt-10 px-5 pb-24 pt-12 sm:px-8"
+      >
+        <div className="mb-10 text-center">
+          <div className="mb-3 flex items-center justify-center gap-2 text-red-300">
+            <Gift size={19} />
+            <span className="text-sm font-semibold">
+              یک تبریک مخصوص آدم‌های خاص زندگی‌ات
+            </span>
+          </div>
+          <h2 className="text-3xl font-black sm:text-4xl">
+            کارت تبریک <span className="text-red-400">یلدا</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-slate-400">
+            نوع رابطه‌ات را انتخاب کن، جاهای خالی را پر کن و یک کارت یلدایی
+            مخصوص بساز.
+          </p>
+        </div>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          {/* Form */}
+          <div className="rounded-[28px] border border-white/10 bg-[#1B1D38]/80 p-5 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-7">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-red-300">
+                <WandSparkles size={21} />
+              </div>
+              <div>
+                <h3 className="font-black text-white">شخصی‌سازی پیام</h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  فقط قسمت‌های خالی را کامل کن.
+                </p>
+              </div>
+            </div>
+
+            <p className="mb-3 text-sm font-bold text-slate-200">
+              این کارت برای کیه؟
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {categories.map((item) => {
+                const Icon = item.icon;
+                const active = category === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => changeCategory(item.id)}
+                    className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center transition ${
+                      active
+                        ? "border-red-400/50 bg-red-500/10 text-white"
+                        : "border-white/5 bg-white/[0.03] text-slate-400 hover:border-white/15 hover:bg-white/5"
+                    }`}
+                  >
+                    <Icon
+                      size={20}
+                      style={{ color: active ? item.color : undefined }}
+                    />
+                    <span className="text-xs font-bold">{item.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="my-6 h-px bg-white/10" />
+
+            <div className="space-y-5">
+              {formFields.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <label key={item.key} className="block">
+                    <span className="mb-1 flex items-center gap-2 text-xs font-semibold text-slate-300">
+                      <Icon size={15} className="text-red-300" />
+                      {item.label}
+                      {item.optional && (
+                        <span className="font-normal text-slate-500">
+                          (اختیاری)
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      type="text"
+                      value={fields[item.key]}
+                      onChange={(event) =>
+                        updateField(item.key, event.target.value)
+                      }
+                      placeholder={item.placeholder}
+                      className={inputClass}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+
+            <p className="mt-5 text-xs leading-6 text-slate-500">
+              اگر قسمتی را خالی بگذاری، متن پیشنهادی همان دسته‌بندی در کارت
+              نمایش داده می‌شود.
+            </p>
+
+            <button
+              type="button"
+              onClick={downloadCard}
+              className="mt-7 flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-l from-red-500 to-rose-700 px-6 py-4 font-bold text-white shadow-lg shadow-red-500/20 transition hover:-translate-y-1 hover:shadow-red-500/30 active:scale-[0.98]"
+            >
+              <Download size={20} />
+              دانلود کارت با کیفیت PNG
+            </button>
+
+            {downloaded && (
+              <p className="mt-3 flex items-center justify-center gap-2 text-xs text-emerald-300">
+                <Check size={15} />
+                کارتت آماده شد!
+              </p>
+            )}
+          </div>
+
+          {/* Live preview */}
+          <div className="lg:sticky lg:top-6">
+            <div className="mb-3 flex items-center justify-between px-1">
+              <span className="text-sm font-bold text-slate-200">
+                پیش‌نمایش کارت
+              </span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] text-slate-400">
+                نمایش زنده
+              </span>
+            </div>
+
+            <div
+              ref={cardRef}
+              className="relative overflow-hidden rounded-[28px] border border-white/10 p-5 shadow-2xl shadow-black/30 sm:p-8"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 0%, #303052 0%, #20223e 48%, #171a32 100%)",
+              }}
+            >
+              <div
+                className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full blur-3xl"
+                style={{ backgroundColor: `${selectedCategory.color}18` }}
+              />
+              <div
+                className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full blur-3xl"
+                style={{ backgroundColor: `${selectedCategory.color}15` }}
+              />
+
+              <div
+                className="pointer-events-none absolute inset-3 rounded-[22px] border"
+                style={{ borderColor: `${selectedCategory.color}40` }}
+              />
+              <div
+                className="pointer-events-none absolute inset-5 rounded-[17px] border"
+                style={{ borderColor: `${selectedCategory.color}18` }}
+              />
+
+              <div className="relative z-10 flex min-h-[490px] flex-col items-center px-3 py-8 text-center sm:min-h-[550px] sm:px-8">
+                <div
+                  className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border"
+                  style={{
+                    color: selectedCategory.color,
+                    borderColor: `${selectedCategory.color}40`,
+                    backgroundColor: `${selectedCategory.color}12`,
+                  }}
+                >
+                  <Gift size={27} />
+                </div>
+
+                <span
+                  className="text-xs font-semibold tracking-widest"
+                  style={{ color: selectedCategory.color }}
+                >
+                  ✦ {selectedCategory.greeting} ✦
+                </span>
+
+                <h3 className="mt-4 text-3xl font-black leading-relaxed text-white sm:text-4xl">
+                  یلدات مبارک!
+                </h3>
+
+                <div className="my-5 flex items-center gap-3">
+                  <span className="h-px w-10 bg-white/20" />
+                  <Watermelon size={34} />
+                  <span className="h-px w-10 bg-white/20" />
+                </div>
+
+                <p className="mb-5 text-sm text-slate-300">
+                  {fields.recipient.trim()
+                    ? `برای ${fields.recipient}`
+                    : "برای یک آدم دوست‌داشتنی"}
+                </p>
+
+                <div className="w-full max-w-lg space-y-4 text-sm leading-8 text-slate-100 sm:text-base">
+                  <p>
+                    {fields.opening.trim() || selectedCategory.defaultOpening}
+                  </p>
+                  <p>
+                    {fields.sentence.trim() || selectedCategory.defaultSentence}
+                  </p>
+                  <p>{fields.wish.trim() || selectedCategory.defaultWish}</p>
+                  <p>
+                    {fields.memory.trim() || selectedCategory.defaultMemory}
+                  </p>
+                </div>
+
+                <div className="mt-auto w-full pt-8">
+                  <div className="mx-auto mb-5 h-px w-2/3 bg-white/10" />
+                  <p
+                    className="text-sm font-bold"
+                    style={{ color: selectedCategory.color }}
+                  >
+                    {fields.sender.trim()
+                      ? `با مهر، ${fields.sender}`
+                      : "با مهر و آرزوی بهترین‌ها"}
+                  </p>
+                  <div className="mt-5 flex items-center justify-center gap-3 text-xs text-slate-500">
+                    <Star size={13} className="text-amber-300" />
+                    <span>شبی پر از عشق و لبخند</span>
+                    <Star size={13} className="text-amber-300" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-4 text-center text-xs leading-6 text-slate-500">
+              با تغییر متن‌ها، پیش‌نمایش کارت به‌صورت خودکار به‌روز می‌شود.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <footer className="relative z-10 border-t border-white/5 px-5 py-8 text-center">
         <div className="mb-3 flex items-center justify-center gap-2 text-red-300">
           <Moon size={18} />
           <span className="font-black">Yalda.</span>
         </div>
-
         <p className="text-xs text-slate-500">
           شبی پر از عشق، امید و خاطره‌های شیرین
         </p>

@@ -1,26 +1,36 @@
+import { Gift, Moon, Sparkles } from "lucide-react";
+
 export default function Loading() {
   return (
-    <main dir="rtl" className="min-h-screen animate-pulse bg-[#101329] px-5">
-      <header className="mx-auto flex max-w-7xl justify-between py-6">
-        <div className="h-7 w-20 rounded-lg bg-white/10" />
-        <div className="h-9 w-28 rounded-full bg-white/10" />
-      </header>
+    <main
+      dir="rtl"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#101329] px-5 text-white"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,#27264d_0%,#141831_42%,#101329_80%)]" />
 
-      <section className="mx-auto flex min-h-110 max-w-5xl flex-col items-center justify-center">
-        <div className="h-8 w-36 rounded-full bg-white/10" />
-        <div className="mt-8 h-28 w-64 rounded-2xl bg-white/10" />
-        <div className="mt-6 h-4 w-72 rounded-lg bg-white/10" />
-        <div className="mt-8 h-14 w-52 rounded-2xl bg-red-500/20" />
-      </section>
-
-      <section className="mx-auto max-w-4xl">
-        <div className="mx-auto h-10 w-40 rounded-xl bg-white/10" />
-        <div className="mt-8 rounded-3xl border border-white/5 bg-white/5 p-8">
-          <div className="mx-auto h-14 w-14 rounded-2xl bg-white/10" />
-          <div className="mx-auto mt-5 h-5 w-48 rounded-lg bg-white/10" />
-          <div className="mx-auto mt-4 h-12 w-40 rounded-xl bg-red-500/20" />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center rounded-[28px] border border-white/10 bg-[#1B1D38]/80 p-8 text-center shadow-2xl backdrop-blur-xl">
+        <div className="mb-6 flex h-16 w-16 animate-pulse items-center justify-center rounded-2xl border border-red-300/20 bg-red-500/10 text-red-300">
+          <Gift size={30} />
         </div>
-      </section>
+
+        <h2 className="text-2xl font-black">
+          شب <span className="text-red-400">یلدا</span>
+        </h2>
+
+        <p className="mt-3 text-sm text-slate-400">
+          داریم حال‌وهوای یلدا رو آماده می‌کنیم...
+        </p>
+
+        <div className="mt-7 flex items-center gap-3 text-red-300">
+          <Moon size={18} className="animate-pulse" />
+          <Sparkles size={18} className="animate-pulse" />
+          <Moon size={18} className="animate-pulse" />
+        </div>
+
+        <div className="mt-7 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-l from-red-500 to-rose-300" />
+        </div>
+      </div>
     </main>
   );
 }
