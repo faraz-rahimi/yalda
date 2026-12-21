@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #f5000094;
+}
